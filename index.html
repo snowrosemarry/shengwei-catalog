@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>胜伟机械 · 豆制品加工设备产品手册</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="catalog.css">
+<link rel="stylesheet" href="book.css">
+<script defer src="seed.js"></script>
+<script defer src="qr.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="book.js"></script>
+</head>
+<body id="top">
+<div id="site">
+<header class="topbar">
+ <div class="wrap nav">
+  <a class="brand" href="#top"><img alt=""><strong>胜伟机械</strong></a>
+  <nav><a href="#catalog" class="current">产品目录</a><a href="#videos">运行视频</a><a href="#about">关于胜伟</a></nav>
+  <button class="primary export" type="button"><i data-icon="download"></i><span>下载手册</span></button>
+ </div>
+</header>
+<main>
+<section class="hero" aria-label="设备展示">
+ <div class="scenes"></div>
+ <div class="wrap hero-inner">
+  <div class="hero-copy">
+   <div class="kicker"><b></b>2026 产品手册</div>
+   <h1>豆制品加工设备</h1>
+   <p>从泡豆磨浆到压榨成型，为豆腐、千张和豆干生产提供成套设备。</p>
+   <div class="hero-actions">
+    <a class="primary browse" href="#catalog">浏览产品<i data-icon="arrow"></i></a>
+    <button id="watch" type="button"><i data-icon="play"></i>观看生产现场</button>
+   </div>
+  </div>
+  <div class="carousel"><button id="prev" aria-label="上一张"><i data-icon="prev"></i></button><div id="slideIndex" aria-live="polite"></div><button id="next" aria-label="下一张"><i data-icon="next"></i></button></div>
+ </div>
+</section>
+<section id="catalog" class="wrap content">
+ <div class="heading">
+  <div class="hgroup"><h2>产品目录</h2><span id="total" aria-live="polite"></span></div>
+  <div class="tools">
+   <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="搜索设备名称、型号或功能" aria-label="搜索设备名称、型号或功能"></label>
+   <div class="switch"><button type="button" id="grid" aria-pressed="true" aria-label="图片视图" title="图片视图"><i data-icon="grid"></i></button><button id="list" type="button" aria-pressed="false" aria-label="参数列表" title="参数列表"><i data-icon="list"></i></button></div>
+  </div>
+ </div>
+ <div class="filters" aria-label="产品分类"></div>
+ <div id="products"></div>
+</section>
+<section id="videos"><div class="wrap"><h2>运行视频</h2><div class="videos"></div></div></section>
+<section id="about" class="wrap"></section>
+</main>
+<footer><div class="wrap"><span id="copyright"></span><a href="#top">返回顶部<i data-icon="up"></i></a></div></footer>
+</div>
+<div id="pdfbar" hidden><a href="index.html">返回产品目录</a><button class="primary" onclick="window.print()">打印 / 另存为 PDF</button></div>
+<div id="book"></div>
+<dialog id="modal" aria-label="设备详情"></dialog>
+<div class="status" role="status" hidden></div>
+<noscript>请在支持 JavaScript 的浏览器中打开产品手册。</noscript>
+</body></html>
