@@ -40,16 +40,45 @@ function companyPage(){
  (co.address?'<p>'+h(co.address)+'</p>':'')+(co.phone?'<b>'+h(co.phone)+'</b>':'')+
  (companyLink?'<a href="'+h(companyLink)+'">'+h(new URL(companyLink).host)+'</a>':'')+'</div>'+qrLink(movieURL(co),'观看视频')+'</div>','introleaf');
 }
-function tocPage(groups,more=false){
+function thumb(p){
+ const key=h(p.photo.split('/').pop().split('.')[0]);
+ return '<div class="plate-photo '+key+'">'+printImage(p.photo)+'</div>';
+}
+function tocPage(groups,pictures,more=false){
+ const samples=groups.map(g=>g.list.find(p=>p.photo)).filter(Boolean).slice(0,3);
+ const galleryLink=pictures.length&&!more?'<a class="gallery-link" href="#picture-index"><b>产品图录</b><span>'+pictures.length+' 款设备</span><div>'+
+   samples.map(thumb).join('')+'</div><i></i></a>':'';
  return leaf(topBar(more?'目录续页':'产品手册')+
  '<div class="tocTitle"><h2>产品目录</h2><span>'+products.length+' 款设备与生产线</span></div><div class="toclist">'+groups.map(g=>
  '<a class="tocrow" href="#part'+g.index+'"><strong>'+pad(g.index+1)+'</strong><div><h3>'+h(g.cat)+'</h3><p>'+h(g.list.slice(0,2).map(p=>p.name).join('、'))+(g.list.length>2?'等':'')+'</p></div><b>'+pad(g.start)+(g.start!==g.end?' – '+pad(g.end):'')+'</b></a>').join('')+
- '</div><p class="tocnote">设备尺寸按长 × 宽 × 高或直径 × 高标注。不同机型的产能口径可能不同，选型时请确认加工原料、成品规格和配套条件。</p>','tocleaf','toc'+(more?'more'+groups[0].index:''));
+ '</div>'+galleryLink+'<p class="tocnote">设备尺寸按长 × 宽 × 高或直径 × 高标注。不同机型的产能口径可能不同，选型时请确认加工原料、成品规格和配套条件。</p>','tocleaf'+(groups.length>5?' compact-toc':''),'toc'+(more?'more'+groups[0].index:''));
 }
-function foot(num){
- return '<div class="folio"><a href="#toc">返回目录</a><i></i><span>'+h(co.shortName)+'</span><strong>'+pad(num)+'</strong></div>';
+const indexId=n=>n?'picture-index-'+n:'picture-index';
+const isSeries=p=>(p.photoNote||'').includes('同系列');
+function picturePage(items,n,count,groups){
+ const nav=(n?'<a href="#'+indexId(n-1)+'">上一页</a>':'')+
+  (count>1?'<span>'+pad(n+1)+' / '+pad(count)+'</span>':'')+
+  (n<count-1?'<a href="#'+indexId(n+1)+'">下一页</a>':'');
+ const grid=items.map(({p,num})=>{
+  return '<a class="plate" href="#entry-'+h(p.id)+'">'+thumb(p)+
+   '<div class="plate-caption"><b>'+h(p.name)+(isSeries(p)?'<sup>*</sup>':'')+'</b><strong>'+pad(num)+'</strong></div></a>';
+ }).join('');
+ const cols=items.length>12?5:items.length>6?4:3;
+ const rows=Math.max(2,Math.ceil(items.length/cols));
+ const quick=items.length<rows*cols&&groups.length<=5?'<div class="plate-spec"><h3>规格速查</h3>'+groups.map(g=>
+  '<a href="#part'+g.index+'"><span>'+h(g.cat)+'</span><b>'+pad(g.start)+'</b></a>').join('')+'</div>':'';
+ return spread('<div class="gallery" id="'+indexId(n)+'">'+
+  '<div class="gallery-head">'+printLogo()+'<h2>产品图录</h2><span>点击图片查看设备详情</span><i></i>'+nav+'<a href="#toc">返回目录</a></div>'+
+  '<div class="plates" style="--cols:'+cols+';--rows:'+rows+'">'+grid+quick+'</div>'+
+  '<div class="gallery-foot"><span>'+(items.some(({p})=>isSeries(p))?'* 为同系列设备示意图，具体配置以所选机型为准。':'')+'</span>'+
+  '<span>红色数字对应手册内页页码</span></div></div>','gallery-spread');
 }
-function detailLeaf(p,num){
+function foot(num,index){
+ return '<div class="folio"><a href="#toc">返回目录</a>'+
+  (index!=null?'<a href="#'+indexId(index)+'">产品图录</a>':'')+
+  '<i></i><span>'+h(co.shortName)+'</span><strong>'+pad(num)+'</strong></div>';
+}
+function detailLeaf(p,num,index){
  const features=featureList(p);
  const key=p.photo.split('/').pop().split('.')[0];
  return leaf(topBar(p.category)+'<div class="leafbody"><h2>'+h(p.name)+'</h2>'+
@@ -57,7 +86,7 @@ function detailLeaf(p,num){
  (p.photoNote?'<div class="pnote">'+h(p.photoNote)+'</div>':'')+
  '<div class="descrow"><div class="pwords">'+(p.description?'<p>'+lines(p.description)+'</p>':'')+
  (features.length?'<ul>'+features.map(f=>'<li>'+h(f)+'</li>').join('')+'</ul>':'')+'</div>'+qrLink(movieURL(p))+'</div>'+
- (specRows(p).length?'<dl class="pspecs">'+specs(p)+'</dl>':'')+'</div>'+foot(num),'detailleaf','entry-'+h(p.id));
+ (specRows(p).length?'<dl class="pspecs">'+specs(p)+'</dl>':'')+'</div>'+foot(num,index),'detailleaf','entry-'+h(p.id));
 }
 function summaryLine(p){
  const info=[p.model&&!p.name.replace(/\s/g,'').includes(p.model.replace(/\s/g,''))?p.model:'',p.size].filter(Boolean).join('　');
@@ -98,21 +127,37 @@ function endLeaf(){
 }
 function renderBook(){
  let num=1;
+ const pictures=[];
+ const pictureCount=products.filter(p=>p.photo).length;
+ // 超过一页时平均分配，避免最后一页只有一张图片。
+ const sheetCount=Math.ceil(pictureCount/20);
+ const perSheet=sheetCount?Math.ceil(pictureCount/sheetCount):20;
  const groups=cats.map((cat,index)=>{
   const list=products.filter(p=>p.category===cat),pics=list.filter(p=>p.photo),g={cat,list,index,start:num};
   const chunks=chunkSpecs(list,pics.length);
   g.pages=chunks.map((part,n)=>compareLeaf(g,part,n,chunks.length,num++));
-  g.pages.push(...pics.map(p=>detailLeaf(p,num++)));g.end=num-1;return g
+  for(const p of pics){
+   g.pages.push(detailLeaf(p,num,Math.floor(pictures.length/perSheet)));
+   pictures.push({p,num:num++});
+  }
+  g.end=num-1;return g
  });
  const leaves=[companyPage()];
- for(let i=0;i<groups.length;i+=6)leaves.push(tocPage(groups.slice(i,i+6),i>0));
- leaves.push(...groups.flatMap(g=>g.pages));
+ for(let i=0;i<Math.max(groups.length,1);i+=6)leaves.push(tocPage(groups.slice(i,i+6),pictures,i>0));
+ const content=groups.flatMap(g=>g.pages);
  if(leaves.length%2)leaves.push(endLeaf());
+ if(content.length%2)content.push(endLeaf());
  let out=makeCover();
  for(let i=0;i<leaves.length;i+=2)out+=spread(leaves[i]+leaves[i+1]);
+ for(let i=0;i<sheetCount;i++)out+=picturePage(pictures.slice(i*perSheet,(i+1)*perSheet),i,sheetCount,groups);
+ for(let i=0;i<content.length;i+=2)out+=spread(content[i]+content[i+1]);
  $('#book').innerHTML=out;
 }
 function fitPrint(){
+ for(const title of $$('#book .plate-caption b')){
+   for(let size=9.5;size>=7&&title.scrollWidth>title.clientWidth+1;size-=.5)title.style.fontSize=size+'pt';
+   if(title.scrollWidth>title.clientWidth+1)title.classList.add('wrap-title');
+ }
  for(const el of $$('#book .leafbody')){
    const host=el.parentElement;
    for(let pass=1;pass<=7&&el.scrollHeight>el.clientHeight+1;pass++){

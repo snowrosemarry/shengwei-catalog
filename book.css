@@ -91,6 +91,51 @@
 #book .tocrow p{font-size:8.5pt;color:#666f78;margin-top:.7mm}
 .tocrow b{margin-left:auto;font:500 10pt Arial;white-space:nowrap}
 #book .tocnote{border-top:.25mm solid var(--edge)}
+.compact-toc .tocrow{padding-block:3mm}
+.gallery-link{display:flex;align-items:center;gap:3mm;border-top:.22mm solid var(--edge);padding:4.6mm 1mm 4.6mm 0}
+.gallery-link b{font-size:12pt;font-weight:640;color:var(--pr)}
+.gallery-link span{font-size:8.8pt;color:var(--sub)}
+.gallery-link>div{margin-left:auto;display:flex;gap:1.3mm}
+.gallery-link .plate-photo{width:18.5mm;height:12mm;flex:none}
+.gallery-link i{width:3mm;height:3mm;border-right:.45mm solid var(--pr);border-top:.45mm solid var(--pr);transform:rotate(45deg);margin-left:1mm}
+.gallery{width:100%;padding:8.5mm 11.5mm 6mm;display:flex;flex-direction:column}
+.gallery-head,.gallery-foot,.plate-caption,.plate-spec a{display:flex;justify-content:space-between;align-items:center}
+.gallery-head{gap:4mm;margin-bottom:5mm}
+#book .gallery-head h2{font-size:20pt;letter-spacing:.45mm;line-height:1.25;font-weight:670}
+.gallery-head i{flex:1;height:.22mm;background:var(--edge)}
+.gallery-head span,.gallery-foot{color:var(--sub);font-size:8.6pt}
+.gallery-head a{color:var(--pr);font-size:9.4pt;font-weight:600}
+.plates{display:grid;flex:1;min-height:0;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:4.5mm 5mm}
+.plate{display:flex;flex-direction:column;min-width:0;min-height:0}
+.plate-photo{flex:1;min-height:0;overflow:hidden;background:#f2f3f4;position:relative}
+.plate-photo img{position:absolute;inset:0;object-position:center 55%;object-fit:contain}
+.plate-photo:is(.p14,.p26,.p46,.p31,.p65,.p72,.p77,.p59) img{object-fit:cover}
+.plate-photo.p72 img{object-position:center 64%}
+.plate-photo.p20 img{object-fit:cover;object-position:12% center}
+.plate-photo.p59 img{object-position:50% 100%}
+.plate-photo.p38{background:#efefed}
+.plate-photo.p67{background:linear-gradient(#dde2e6,#e6eaee 68%,#dadde0 69%,#cbd0d3)}
+.plate-photo.p75{background:#f7f7f7}
+/* 原图有不同高度的留白和题头，按整机可见范围缩放，保留设备比例。 */
+.plate-photo:is(.p66,.p68,.p69,.p70,.p71,.p73,.p74) img{height:var(--crop);top:auto;object-position:50% 100%}
+.plate-photo.p66{--crop:117.5%;background:#e8e7e5}
+.plate-photo.p68{--crop:135%;background:#e7ebed}
+.plate-photo.p68 img{bottom:-11%}
+.plate-photo.p69{--crop:124%;background:#f6f6f5}
+.plate-photo.p69 img{bottom:-7%}
+.plate-photo.p70{--crop:137.6%;background:#eae9e7}
+.plate-photo.p71{--crop:120%;background:#dbdbdb}
+.plate-photo.p73,.plate-photo.p74{--crop:174%;background:#f8f8f8}
+.plate-caption{margin-top:1.7mm;gap:1mm;line-height:1.35}
+.plate-caption b{font-size:10pt;font-weight:610;min-width:0;white-space:nowrap}
+.plate-caption .wrap-title{white-space:normal}
+.plate-caption sup{color:var(--pr);font:600 8.4pt Arial;vertical-align:top;margin-left:.6mm}
+.plate-caption strong,.plate-spec b{font:700 10.6pt Arial;color:var(--pr);letter-spacing:.15mm}
+.plate-spec{border-top:.65mm solid var(--pr);background:#f3f5f6;display:flex;flex-direction:column;justify-content:space-evenly;padding:.3mm 3mm .6mm}
+#book .plate-spec h3{font-size:10.7pt;line-height:1.2;padding-block:.65mm;font-weight:640}
+.plate-spec a{font-size:8.7pt;line-height:1.3;padding-top:.75mm;border-top:.18mm solid var(--edge)}
+.plate-spec b{font-size:9.2pt}
+.gallery-foot{margin-top:4.5mm;border-top:.22mm solid var(--edge);padding-top:2.3mm;font-size:8.1pt}
 .endqa div{padding:5mm 0;border-top:.2mm solid var(--edge)}
 .endqa b{color:var(--pr);font-size:12pt}
 #book .endqa p{margin-top:2mm}
